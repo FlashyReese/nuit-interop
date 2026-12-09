@@ -485,7 +485,7 @@ public final class LegacyFabricSkyBoxesParser {
         if (element == null || element.isJsonNull()) {
             return defaultValue;
         }
-        return Blend.CODEC.decode(JsonOps.INSTANCE, element).getOrThrow().getFirst();
+        return LegacyBlend.CODEC.decode(JsonOps.INSTANCE, element).getOrThrow().getFirst();
     }
 
     private static Vector3f readVector3f(JsonObject jsonObject, String name) {

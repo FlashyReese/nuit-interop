@@ -12,7 +12,7 @@ public class LegacySingleSpriteAnimatedSquareTexturedSkybox extends LegacyAnimat
             LegacyProperties.CODEC.fieldOf("properties").forGetter(skybox -> skybox.legacyProperties),
             LegacyConditions.CODEC.optionalFieldOf("conditions", LegacyConditions.DEFAULT).forGetter(skybox -> skybox.legacyConditions),
             LegacyDecorations.CODEC.optionalFieldOf("decorations", LegacyDecorations.DEFAULT).forGetter(skybox -> skybox.decorations),
-            Blend.CODEC.optionalFieldOf("blend", Blend.normal()).forGetter(LegacyTexturedSkybox::getBlend),
+            LegacyBlend.CODEC.optionalFieldOf("blend", Blend.normal()).forGetter(LegacyTexturedSkybox::getBlend),
             Texture.CODEC.listOf().fieldOf("animationTextures").forGetter(LegacySingleSpriteAnimatedSquareTexturedSkybox::getAnimationTextureList),
             Codec.FLOAT.fieldOf("fps").forGetter(LegacySingleSpriteAnimatedSquareTexturedSkybox::getFps)
     ).apply(instance, LegacySingleSpriteAnimatedSquareTexturedSkybox::new));
