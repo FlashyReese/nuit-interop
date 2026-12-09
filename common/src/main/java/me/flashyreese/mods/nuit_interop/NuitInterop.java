@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
@@ -58,13 +59,14 @@ public class NuitInterop {
         return instance;
     }
 
-    public void inject(ResourceManager manager, Map<ResourceLocation, JsonObject> skyboxJson, Map<ResourceLocation, Skybox> convertedSkyboxes) {
-        convertedSkyboxes.clear();
-        if (!NuitInteropConfig.INSTANCE.interoperability) return;
+    public Map<ResourceLocation, JsonObject> prepareSkyboxes(ResourceManager manager, Map<ResourceLocation, JsonObject> skyboxJson) {
+        if (!NuitInteropConfig.INSTANCE.interoperability) {
+            return skyboxJson;
+        }
 
         if (NuitInteropConfig.INSTANCE.preferNuitNative && !skyboxJson.isEmpty()) {
             LOGGER.info("Nuit Native is preferred and existing skyboxes already detected! Skipping conversion.");
-            return;
+            return skyboxJson;
         } else if (!skyboxJson.isEmpty()) {
             LOGGER.warn("Nuit-Interop is preventing native Nuit resource packs from loading!");
         }
@@ -73,19 +75,25 @@ public class NuitInterop {
         LOGGER.warn("Visual bugs may occur; do not report these issues to Nuit or resource pack creators!");
 
         skyboxJson.clear();
+        Map<ResourceLocation, Skybox> convertedSkyboxes = new LinkedHashMap<>();
         convert(skyboxJson, convertedSkyboxes, new ResourceManagerHelper(manager));
+        return convertedSkyboxes.isEmpty() ? skyboxJson : new PreparedSkyboxes(skyboxJson, convertedSkyboxes);
     }
 
-    public void addConvertedSkyboxes(Map<ResourceLocation, Skybox> convertedSkyboxes) {
-        if (convertedSkyboxes.isEmpty()) {
-            return;
-        }
-
-        try {
+    public void applyConvertedSkyboxes(Map<ResourceLocation, JsonObject> skyboxJson) {
+        if (skyboxJson instanceof PreparedSkyboxes prepared) {
             NuitApi nuitApi = NuitApi.getInstance();
-            convertedSkyboxes.forEach(nuitApi::addSkybox);
-        } finally {
-            convertedSkyboxes.clear();
+            prepared.convertedSkyboxes.forEach(nuitApi::addSkybox);
+        }
+    }
+
+    // Carry parsed FabricSkyBoxes alongside the JSON for this resource reload.
+    private static final class PreparedSkyboxes extends LinkedHashMap<ResourceLocation, JsonObject> {
+        private final Map<ResourceLocation, Skybox> convertedSkyboxes;
+
+        private PreparedSkyboxes(Map<ResourceLocation, JsonObject> skyboxJson, Map<ResourceLocation, Skybox> convertedSkyboxes) {
+            super(skyboxJson);
+            this.convertedSkyboxes = convertedSkyboxes;
         }
     }
 

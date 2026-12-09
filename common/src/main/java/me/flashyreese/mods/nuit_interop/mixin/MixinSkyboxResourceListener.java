@@ -1,33 +1,28 @@
 package me.flashyreese.mods.nuit_interop.mixin;
 
 import com.google.gson.JsonObject;
-import me.flashyreese.mods.nuit.api.skyboxes.Skybox;
 import me.flashyreese.mods.nuit.resource.SkyboxResourceListener;
 import me.flashyreese.mods.nuit_interop.NuitInterop;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.profiling.ProfilerFiller;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Mixin(SkyboxResourceListener.class)
 public class MixinSkyboxResourceListener {
-    @Unique
-    private final Map<ResourceLocation, Skybox> nuit_interop$convertedSkyboxes = new LinkedHashMap<>();
-
-    @Inject(method = "readFiles", at = @At(value = "TAIL"))
-    private void nuit_interop$readFiles(ResourceManager resourceManager, CallbackInfoReturnable<Map<ResourceLocation, JsonObject>> cir) {
-        NuitInterop.getInstance().inject(resourceManager, cir.getReturnValue(), this.nuit_interop$convertedSkyboxes);
+    @Inject(method = "prepare(Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)Ljava/util/Map;", at = @At("RETURN"), cancellable = true)
+    private void nuit_interop$prepare(ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfoReturnable<Map<ResourceLocation, JsonObject>> cir) {
+        cir.setReturnValue(NuitInterop.getInstance().prepareSkyboxes(resourceManager, cir.getReturnValue()));
     }
 
-    @Inject(method = "applySkyboxes", at = @At(value = "TAIL"))
-    private void nuit_interop$applySkyboxes(Map<ResourceLocation, JsonObject> skyboxJson, CallbackInfo ci) {
-        NuitInterop.getInstance().addConvertedSkyboxes(this.nuit_interop$convertedSkyboxes);
+    @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("TAIL"))
+    private void nuit_interop$apply(Map<ResourceLocation, JsonObject> skyboxJson, ResourceManager resourceManager, ProfilerFiller profiler, CallbackInfo ci) {
+        NuitInterop.getInstance().applyConvertedSkyboxes(skyboxJson);
     }
 }
