@@ -1,12 +1,12 @@
 package me.flashyreese.mods.nuit_interop.fabricskyboxes;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -16,8 +16,9 @@ import me.flashyreese.mods.nuit.components.UVRange;
 import me.flashyreese.mods.nuit.render.NuitRenderBackend;
 import me.flashyreese.mods.nuit.render.NuitRenderPipelines;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.SkyRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -51,8 +52,8 @@ public final class LegacyFsbRenderer {
         GpuTextureView textureView;
         GpuSampler sampler;
         try {
-            AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(textureId);
-            textureView = texture.getTextureView();
+            TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(textureId);
+            textureView = texture.textureView();
             sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         } catch (Throwable throwable) {
             try {
@@ -94,6 +95,6 @@ public final class LegacyFsbRenderer {
     }
 
     public static RenderPipeline celestialPipeline() {
-        return RenderPipelines.CELESTIAL;
+        return RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL));
     }
 }

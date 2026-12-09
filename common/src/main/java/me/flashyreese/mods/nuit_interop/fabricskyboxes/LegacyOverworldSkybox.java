@@ -1,15 +1,16 @@
 package me.flashyreese.mods.nuit_interop.fabricskyboxes;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.math.Axis;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.flashyreese.mods.nuit.api.skyboxes.SkyboxRenderContext;
 import me.flashyreese.mods.nuit.render.NuitRenderBackend;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SkyRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.joml.*;
@@ -42,9 +43,7 @@ public class LegacyOverworldSkybox extends LegacyAbstractSkybox {
 
         this.renderDecorations(context, modelViewMatrix);
 
-        if (context.belowHorizon()) {
-            context.renderDarkDisc();
-        }
+        context.renderSkyOccluder();
     }
 
     private void renderSunriseAndSunset(Matrix4f modelViewMatrix, float sunAngle, Vector4fc sunriseOrSunsetColor) {
@@ -53,7 +52,7 @@ public class LegacyOverworldSkybox extends LegacyAbstractSkybox {
                 .rotate(Axis.XP.rotationDegrees(90.0F))
                 .rotate(Axis.ZP.rotationDegrees(zRotation + 90.0F));
 
-        RenderPipeline pipeline = RenderPipelines.SUNRISE_SUNSET;
+        RenderPipeline pipeline = RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SUNRISE_SUNSET));
         try (ByteBufferBuilder byteBufferBuilder = LegacyFsbRenderer.byteBufferBuilder(pipeline, 18)) {
             BufferBuilder bufferBuilder = LegacyFsbRenderer.bufferBuilder(byteBufferBuilder, pipeline);
             float alpha = sunriseOrSunsetColor.w() * this.alpha;

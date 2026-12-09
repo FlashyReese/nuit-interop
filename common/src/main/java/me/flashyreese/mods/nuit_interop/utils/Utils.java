@@ -3,7 +3,6 @@ package me.flashyreese.mods.nuit_interop.utils;
 import com.mojang.serialization.Codec;
 import me.flashyreese.mods.nuit.NuitClient;
 import me.flashyreese.mods.nuit_interop.optifine.OptiFineSkyMath;
-import net.minecraft.util.Mth;
 
 import java.util.function.Function;
 
@@ -24,7 +23,7 @@ public final class Utils {
         if (min > max) {
             throw new UnsupportedOperationException("Maximum value was lesser than than the minimum value");
         } else {
-            return Codec.DOUBLE.xmap(f -> Mth.clamp(f, min, max), Function.identity());
+            return Codec.DOUBLE.xmap(f -> Math.clamp(f, min, max), Function.identity());
         }
     }
 }

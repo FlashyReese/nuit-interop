@@ -49,9 +49,9 @@ public class NuitInteropConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphicsExtractor, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphicsExtractor) {
         graphicsExtractor.centeredText(this.font, this.title, this.width / 2, 30, 0xFFFFFFFF);
-        super.extractRenderState(graphicsExtractor, mouseX, mouseY, delta);
+        super.extractRenderState(graphicsExtractor);
     }
 
     @Override

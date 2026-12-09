@@ -20,21 +20,21 @@ final class LegacyUtils {
         if (min > max) {
             throw new UnsupportedOperationException("Maximum value was lesser than than the minimum value");
         }
-        return Codec.INT.xmap(value -> Mth.clamp(value, min, max), Function.identity());
+        return Codec.INT.xmap(value -> Math.clamp(value, min, max), Function.identity());
     }
 
     static Codec<Float> clampedFloat(float min, float max) {
         if (min > max) {
             throw new UnsupportedOperationException("Maximum value was lesser than than the minimum value");
         }
-        return Codec.FLOAT.xmap(value -> Mth.clamp(value, min, max), Function.identity());
+        return Codec.FLOAT.xmap(value -> Math.clamp(value, min, max), Function.identity());
     }
 
     static Codec<Double> clampedDouble(double min, double max) {
         if (min > max) {
             throw new UnsupportedOperationException("Maximum value was lesser than than the minimum value");
         }
-        return Codec.DOUBLE.xmap(value -> Mth.clamp(value, min, max), Function.identity());
+        return Codec.DOUBLE.xmap(value -> Math.clamp(value, min, max), Function.identity());
     }
 
     static int normalizeTickTime(long tickTime) {
@@ -96,7 +96,7 @@ final class LegacyUtils {
 
         float alphaChange = (maxAlpha - minAlpha) / duration;
         float result = in ? lastAlpha + alphaChange : lastAlpha - alphaChange;
-        return Mth.clamp(result, minAlpha, maxAlpha);
+        return Math.clamp(result, minAlpha, maxAlpha);
     }
 
     static boolean checkRangesInclusive(double value, List<RangeEntry> rangeEntries) {

@@ -15,7 +15,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.MoonPhase;
@@ -83,7 +82,7 @@ public abstract class LegacyAbstractSkybox implements NuitSkybox, SkyboxTextureP
         }
 
         this.alpha = (fadeAlpha * this.conditionAlpha) * (this.legacyProperties.maxAlpha() - this.legacyProperties.minAlpha()) + this.legacyProperties.minAlpha();
-        this.alpha = Mth.clamp(this.alpha, this.legacyProperties.minAlpha(), this.legacyProperties.maxAlpha());
+        this.alpha = Math.max(this.legacyProperties.minAlpha(), Math.min(this.alpha, this.legacyProperties.maxAlpha()));
     }
 
     protected boolean checkConditions() {
@@ -145,7 +144,7 @@ public abstract class LegacyAbstractSkybox implements NuitSkybox, SkyboxTextureP
                 return this.legacyProperties.renderInThickFog();
             }
 
-            FogType cameraSubmersionType = camera.getFluidInCamera();
+            FogType cameraSubmersionType = camera.getFogType();
             if (cameraSubmersionType == FogType.POWDER_SNOW || cameraSubmersionType == FogType.LAVA) {
                 return false;
             }

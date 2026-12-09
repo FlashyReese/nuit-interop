@@ -1,7 +1,6 @@
 package me.flashyreese.mods.nuit_interop.optifine;
 
 import me.flashyreese.mods.nuit.components.RangeEntry;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 
@@ -88,7 +87,7 @@ public final class OptiFineSkyMath {
         if (fadeSeconds > 0.0F && timeDeltaSec < fadeSeconds && Math.abs(valueDelta) > 1.0E-6F) {
             float updateCount = fadeSeconds / timeDeltaSec;
             float correction = 4.61F - 1.0F / (0.13F + updateCount / 10.0F);
-            float blend = Mth.clamp(timeDeltaSec / fadeSeconds * correction, 0.0F, 1.0F);
+            float blend = Math.clamp(timeDeltaSec / fadeSeconds * correction, 0.0F, 1.0F);
             return previousValue + valueDelta * blend;
         }
 

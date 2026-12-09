@@ -1,11 +1,11 @@
 package me.flashyreese.mods.nuit_interop.sky;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.math.Axis;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -107,7 +106,7 @@ public class OptiFineSkyLayer {
         float positionAlpha = this.getPositionAlpha(level);
         float weatherAlpha = this.computeWeatherAlpha(rainGradient, thunderGradient);
         float fadeAlpha = this.computeFadeAlpha(timeOfDay);
-        float finalAlpha = Mth.clamp(positionAlpha * weatherAlpha * fadeAlpha, 0.0F, 1.0F);
+        float finalAlpha = Math.clamp(positionAlpha * weatherAlpha * fadeAlpha, 0.0F, 1.0F);
         if (finalAlpha < MIN_VISIBLE_ALPHA) {
             return;
         }
@@ -264,7 +263,7 @@ public class OptiFineSkyLayer {
         if (this.weathers.contains(Weather.WORLD_THUNDERSTORM)) {
             weatherAlpha += thunderStrength;
         }
-        return Mth.clamp(weatherAlpha, 0.0F, 1.0F);
+        return Math.clamp(weatherAlpha, 0.0F, 1.0F);
     }
 
     private float computeFadeAlpha(int timeOfDay) {

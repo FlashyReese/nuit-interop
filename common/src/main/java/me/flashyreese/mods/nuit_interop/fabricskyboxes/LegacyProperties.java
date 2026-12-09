@@ -51,7 +51,7 @@ public record LegacyProperties(int priority, LegacyFade fade, float minAlpha, fl
             duration = 24000L;
         }
 
-        Fog fog = new Fog(this.fogColors.getRed(), this.fogColors.getGreen(), this.fogColors.getBlue(), this.changeFog, this.changeFogDensity, this.fogColors.getAlpha(), this.renderInThickFog);
+        Fog fog = new Fog(this.fogColors.getRed(), this.fogColors.getGreen(), this.fogColors.getBlue(), this.changeFog, this.renderInThickFog);
         return new me.flashyreese.mods.nuit.components.Properties(this.priority, new Fade(duration, keyFrames), this.transitionInDuration, this.transitionOutDuration, fog, this.renderSunSkyTint, true, Rotation.of(), Blend.normal());
     }
 }

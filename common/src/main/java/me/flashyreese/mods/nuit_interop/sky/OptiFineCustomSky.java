@@ -1,11 +1,11 @@
 package me.flashyreese.mods.nuit_interop.sky;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.math.Axis;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.flashyreese.mods.nuit.api.skyboxes.RenderableSkybox;
@@ -18,7 +18,8 @@ import me.flashyreese.mods.nuit_interop.config.NuitInteropConfig;
 import me.flashyreese.mods.nuit_interop.fabricskyboxes.LegacyFsbRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SkyRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ARGB;
@@ -106,9 +107,7 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
 
         this.renderSunMoon(matrix4fStack, sunAngle, moonAngle, moonPhase, rainLevel);
 
-        if (context.belowHorizon()) {
-            context.renderDarkDisc();
-        }
+        context.renderSkyOccluder();
     }
 
     private void renderSunriseAndSunset(Matrix4f modelViewMatrix, float sunAngle, Vector4fc sunriseOrSunsetColor) {
@@ -117,7 +116,7 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
                 .rotate(Axis.XP.rotationDegrees(90.0F))
                 .rotate(Axis.ZP.rotationDegrees(zRotation + 90.0F));
 
-        RenderPipeline pipeline = RenderPipelines.SUNRISE_SUNSET;
+        RenderPipeline pipeline = RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SUNRISE_SUNSET));
         try (ByteBufferBuilder byteBufferBuilder = LegacyFsbRenderer.byteBufferBuilder(pipeline, 18)) {
             int color = ARGB.colorFromVector4f(sunriseOrSunsetColor);
             int transparentColor = color & 0x00FFFFFF;
@@ -163,7 +162,7 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
     }
 
     private void renderEndSkyTexture(SkyboxRenderContext context) {
-        RenderPipeline pipeline = RenderPipelines.END_SKY;
+        RenderPipeline pipeline = RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.END_SKY));
         try (ByteBufferBuilder byteBufferBuilder = LegacyFsbRenderer.byteBufferBuilder(pipeline, 24)) {
             BufferBuilder builder = LegacyFsbRenderer.bufferBuilder(byteBufferBuilder, pipeline);
             for (int face = 0; face < 6; ++face) {
