@@ -16,7 +16,6 @@ import me.flashyreese.mods.nuit.render.NuitRenderBackend;
 import me.flashyreese.mods.nuit.util.Utils;
 import me.flashyreese.mods.nuit_interop.config.NuitInteropConfig;
 import me.flashyreese.mods.nuit_interop.fabricskyboxes.LegacyFsbRenderer;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -61,18 +60,14 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
         this.worldResourceKey = worldResourceKey;
     }
 
-    private static float getCelestialAngle(Camera camera, float tickDelta) {
-        return Mth.positiveModulo(camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, tickDelta) / 360.0F, 1.0F);
-    }
-
     @Override
     public void render(SkyboxRenderContext context) {
         this.renderSky(context);
     }
 
-    private void renderEndSky(SkyboxRenderContext context, Matrix4fStack matrix4fStack, ClientLevel level, float tickDelta, Camera camera) {
+    private void renderEndSky(SkyboxRenderContext context, Matrix4fStack matrix4fStack, ClientLevel level, float tickDelta, float celestialAngle) {
         this.renderEndSkyTexture(context);
-        this.renderLayers(matrix4fStack, level, tickDelta, getCelestialAngle(camera, tickDelta));
+        this.renderLayers(matrix4fStack, level, tickDelta, celestialAngle);
     }
 
     public void renderSky(SkyboxRenderContext context) {
@@ -84,21 +79,21 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
 
         context.applyFog();
         Matrix4fStack matrix4fStack = context.skyModelViewStack();
-        Camera camera = context.camera();
         float tickDelta = context.tickDelta();
+        float sunAngleDegrees = context.sunAngle();
+        float celestialAngle = Mth.positiveModulo(sunAngleDegrees / 360.0F, 1.0F);
         if (level.dimensionType().skybox() == DimensionType.Skybox.END) {
-            this.renderEndSky(context, matrix4fStack, level, tickDelta, camera);
+            this.renderEndSky(context, matrix4fStack, level, tickDelta, celestialAngle);
             return;
         }
 
-        float sunAngleDegrees = camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, tickDelta);
         float sunAngle = sunAngleDegrees * Mth.DEG_TO_RAD;
-        float moonAngle = camera.attributeProbe().getValue(EnvironmentAttributes.MOON_ANGLE, tickDelta) * Mth.DEG_TO_RAD;
-        float celestialAngle = Mth.positiveModulo(sunAngleDegrees / 360.0F, 1.0F);
+        float moonAngle = minecraft.gameRenderer.mainCamera().attributeProbe()
+                .getValue(EnvironmentAttributes.MOON_ANGLE, tickDelta) * Mth.DEG_TO_RAD;
         float rainLevel = 1.0F - level.getRainLevel(tickDelta);
-        int sunriseOrSunsetColor = camera.attributeProbe().getValue(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, tickDelta);
-        MoonPhase moonPhase = camera.attributeProbe().getValue(EnvironmentAttributes.MOON_PHASE, tickDelta);
-        int skyColor = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, tickDelta);
+        int sunriseOrSunsetColor = context.sunriseAndSunsetColor();
+        MoonPhase moonPhase = context.moonPhase();
+        int skyColor = context.skyColor();
 
         context.renderSkyDisc(skyColor);
         if (((sunriseOrSunsetColor >>> 24) & 0xFF) > 0) {
@@ -112,7 +107,7 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
 
         this.renderSunMoon(matrix4fStack, sunAngle, moonAngle, moonPhase, rainLevel);
 
-        if (minecraft.player != null && minecraft.player.getEyePosition(tickDelta).y - level.getLevelData().getHorizonHeight(level) < 0.0D) {
+        if (context.belowHorizon()) {
             context.renderDarkDisc();
         }
     }

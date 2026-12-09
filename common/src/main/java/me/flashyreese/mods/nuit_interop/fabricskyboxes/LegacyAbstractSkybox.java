@@ -16,7 +16,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.MoonPhase;
@@ -221,9 +220,10 @@ public abstract class LegacyAbstractSkybox implements NuitSkybox, SkyboxTextureP
             return;
         }
 
-        Camera camera = context.camera();
-        float tickDelta = context.tickDelta();
-        ClientLevel level = Objects.requireNonNull((ClientLevel) camera.entity().level());
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
         Matrix4f decorationMatrix = this.decorations.rotation().apply(new Matrix4f(modelViewMatrix), level);
         GpuBufferSlice dynamicTransforms = NuitRenderBackend.createDynamicTransforms(decorationMatrix, this.decorations.blend().getColorModifier(this.alpha));
 
@@ -232,13 +232,13 @@ public abstract class LegacyAbstractSkybox implements NuitSkybox, SkyboxTextureP
         }
 
         if (this.decorations.moonEnabled()) {
-            this.renderMoon(camera.attributeProbe().getValue(EnvironmentAttributes.MOON_PHASE, tickDelta), dynamicTransforms);
+            this.renderMoon(context.moonPhase(), dynamicTransforms);
         }
 
         if (this.decorations.starsEnabled()) {
             PoseStack poseStack = new PoseStack();
             this.decorations.rotation().apply(poseStack, level);
-            context.renderStars(camera.attributeProbe().getValue(EnvironmentAttributes.STAR_BRIGHTNESS, tickDelta), poseStack);
+            context.renderStars(context.starBrightness(), poseStack);
         }
     }
 
