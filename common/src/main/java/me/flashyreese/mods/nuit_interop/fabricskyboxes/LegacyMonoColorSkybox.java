@@ -19,7 +19,7 @@ public class LegacyMonoColorSkybox extends LegacyAbstractSkybox {
             LegacyConditions.CODEC.optionalFieldOf("conditions", LegacyConditions.DEFAULT).forGetter(skybox -> skybox.legacyConditions),
             LegacyDecorations.CODEC.optionalFieldOf("decorations", LegacyDecorations.DEFAULT).forGetter(skybox -> skybox.decorations),
             RGBA.CODEC.optionalFieldOf("color", RGBA.of()).forGetter(LegacyMonoColorSkybox::getColor),
-            Blend.CODEC.optionalFieldOf("blend", Blend.normal()).forGetter(LegacyMonoColorSkybox::getBlend)
+            LegacyBlend.CODEC.optionalFieldOf("blend", Blend.normal()).forGetter(LegacyMonoColorSkybox::getBlend)
     ).apply(instance, LegacyMonoColorSkybox::new));
 
     private final RGBA color;
