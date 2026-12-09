@@ -2,9 +2,11 @@ package me.flashyreese.mods.nuit_interop.fabricskyboxes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import me.flashyreese.mods.nuit.api.skyboxes.NuitSkybox;
 import me.flashyreese.mods.nuit.api.skyboxes.SkyboxRenderContext;
 import me.flashyreese.mods.nuit.api.skyboxes.SkyboxTextureProvider;
+import me.flashyreese.mods.nuit.components.Blend;
 import me.flashyreese.mods.nuit.components.Conditions;
 import me.flashyreese.mods.nuit.components.Properties;
 import me.flashyreese.mods.nuit.render.NuitRenderBackend;
@@ -225,14 +227,20 @@ public abstract class LegacyAbstractSkybox implements NuitSkybox, SkyboxTextureP
             return;
         }
         Matrix4f decorationMatrix = this.decorations.rotation().apply(new Matrix4f(modelViewMatrix), level);
-        GpuBufferSlice dynamicTransforms = NuitRenderBackend.createDynamicTransforms(decorationMatrix, this.decorations.blend().getColorModifier(this.alpha));
+        if (this.decorations.sunEnabled() || this.decorations.moonEnabled()) {
+            Blend blend = this.decorations.blend();
+            RenderPipeline pipeline = blend.getType().equals("decorations")
+                    ? LegacyFsbRenderer.celestialPipeline()
+                    : LegacyFsbRenderer.texturedPipeline(blend.getBlendFunction());
+            GpuBufferSlice dynamicTransforms = NuitRenderBackend.createDynamicTransforms(decorationMatrix, blend.getColorModifier(this.alpha));
 
-        if (this.decorations.sunEnabled()) {
-            LegacyFsbRenderer.drawCelestialQuad(LegacyFsbRenderer.celestialPipeline(), dynamicTransforms, this.decorations.sunTexture(), 30.0F, 100.0F, new me.flashyreese.mods.nuit.components.UVRange(0.0F, 0.0F, 1.0F, 1.0F));
-        }
+            if (this.decorations.sunEnabled()) {
+                LegacyFsbRenderer.drawCelestialQuad(pipeline, dynamicTransforms, this.decorations.sunTexture(), 30.0F, 100.0F, new me.flashyreese.mods.nuit.components.UVRange(0.0F, 0.0F, 1.0F, 1.0F));
+            }
 
-        if (this.decorations.moonEnabled()) {
-            this.renderMoon(context.moonPhase(), dynamicTransforms);
+            if (this.decorations.moonEnabled()) {
+                this.renderMoon(pipeline, context.moonPhase(), dynamicTransforms);
+            }
         }
 
         if (this.decorations.starsEnabled()) {
@@ -242,7 +250,7 @@ public abstract class LegacyAbstractSkybox implements NuitSkybox, SkyboxTextureP
         }
     }
 
-    private void renderMoon(MoonPhase moonPhase, GpuBufferSlice dynamicTransforms) {
+    private void renderMoon(RenderPipeline pipeline, MoonPhase moonPhase, GpuBufferSlice dynamicTransforms) {
         Identifier moonTexture = this.decorations.moonTexture();
         boolean useDefaultMoonPhases = usesDefaultMoonPhases(moonTexture);
         Identifier texture = useDefaultMoonPhases ? DEFAULT_MOON_PHASES[moonPhase.index()] : moonTexture;
@@ -260,7 +268,7 @@ public abstract class LegacyAbstractSkybox implements NuitSkybox, SkyboxTextureP
             endY = (yCoord + 1) / 2.0F;
         }
 
-        LegacyFsbRenderer.drawCelestialQuad(LegacyFsbRenderer.celestialPipeline(), dynamicTransforms, texture, 20.0F, -100.0F, new me.flashyreese.mods.nuit.components.UVRange(endX, endY, startX, startY));
+        LegacyFsbRenderer.drawCelestialQuad(pipeline, dynamicTransforms, texture, 20.0F, -100.0F, new me.flashyreese.mods.nuit.components.UVRange(endX, endY, startX, startY));
     }
 
     protected static boolean usesDefaultMoonPhases(Identifier moonTexture) {

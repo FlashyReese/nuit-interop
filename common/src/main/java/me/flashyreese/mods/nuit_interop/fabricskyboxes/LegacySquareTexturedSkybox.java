@@ -19,7 +19,7 @@ public class LegacySquareTexturedSkybox extends LegacyTexturedSkybox {
             LegacyProperties.CODEC.fieldOf("properties").forGetter(skybox -> skybox.legacyProperties),
             LegacyConditions.CODEC.optionalFieldOf("conditions", LegacyConditions.DEFAULT).forGetter(skybox -> skybox.legacyConditions),
             LegacyDecorations.CODEC.optionalFieldOf("decorations", LegacyDecorations.DEFAULT).forGetter(skybox -> skybox.decorations),
-            Blend.CODEC.optionalFieldOf("blend", Blend.normal()).forGetter(LegacyTexturedSkybox::getBlend),
+            LegacyBlend.CODEC.optionalFieldOf("blend", Blend.normal()).forGetter(LegacyTexturedSkybox::getBlend),
             LegacyTextures.CODEC.fieldOf("textures").forGetter(LegacySquareTexturedSkybox::getTextures)
     ).apply(instance, LegacySquareTexturedSkybox::new));
 

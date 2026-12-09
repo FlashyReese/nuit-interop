@@ -18,6 +18,6 @@ public record LegacyDecorations(Identifier sunTexture, Identifier moonTexture, b
             Codec.BOOL.optionalFieldOf("showMoon", false).forGetter(LegacyDecorations::moonEnabled),
             Codec.BOOL.optionalFieldOf("showStars", false).forGetter(LegacyDecorations::starsEnabled),
             LegacyRotation.CODEC.optionalFieldOf("rotation", LegacyRotation.DECORATIONS).forGetter(LegacyDecorations::rotation),
-            Blend.CODEC.optionalFieldOf("blend", Blend.decorations()).forGetter(LegacyDecorations::blend)
+            LegacyBlend.CODEC.optionalFieldOf("blend", Blend.decorations()).forGetter(LegacyDecorations::blend)
     ).apply(instance, LegacyDecorations::new));
 }
