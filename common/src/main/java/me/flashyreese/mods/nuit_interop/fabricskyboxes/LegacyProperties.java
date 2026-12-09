@@ -3,6 +3,7 @@ package me.flashyreese.mods.nuit_interop.fabricskyboxes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
+import me.flashyreese.mods.nuit.components.Blend;
 import me.flashyreese.mods.nuit.components.Fade;
 import me.flashyreese.mods.nuit.components.Fog;
 import me.flashyreese.mods.nuit.components.RGBA;
@@ -51,6 +52,6 @@ public record LegacyProperties(int priority, LegacyFade fade, float minAlpha, fl
         }
 
         Fog fog = new Fog(this.fogColors.getRed(), this.fogColors.getGreen(), this.fogColors.getBlue(), this.changeFog, this.changeFogDensity, this.fogColors.getAlpha(), this.renderInThickFog);
-        return new me.flashyreese.mods.nuit.components.Properties(this.priority, new Fade(duration, keyFrames), this.transitionInDuration, this.transitionOutDuration, fog, this.renderSunSkyTint, true, Rotation.of());
+        return new me.flashyreese.mods.nuit.components.Properties(this.priority, new Fade(duration, keyFrames), this.transitionInDuration, this.transitionOutDuration, fog, this.renderSunSkyTint, true, Rotation.of(), Blend.normal());
     }
 }

@@ -9,12 +9,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.flashyreese.mods.nuit.api.skyboxes.SkyboxRenderContext;
 import me.flashyreese.mods.nuit.render.NuitRenderBackend;
-import net.minecraft.client.Camera;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.joml.*;
 
 import java.lang.Math;
@@ -34,12 +31,9 @@ public class LegacyOverworldSkybox extends LegacyAbstractSkybox {
     public void render(SkyboxRenderContext context) {
         context.applyFog();
         Matrix4f modelViewMatrix = new Matrix4f(context.skyModelViewStack());
-        Camera camera = context.camera();
-        float tickDelta = context.tickDelta();
-        ClientLevel level = (ClientLevel) camera.entity().level();
-        float sunAngle = camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, tickDelta) * Mth.DEG_TO_RAD;
-        Vector4fc sunriseOrSunsetColor = camera.attributeProbe().getValue(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, tickDelta);
-        Vector3fc skyColor = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, tickDelta);
+        float sunAngle = context.sunAngle() * Mth.DEG_TO_RAD;
+        Vector4fc sunriseOrSunsetColor = context.sunriseAndSunsetColor();
+        Vector3fc skyColor = context.skyColor();
 
         context.renderSkyDisc(new Vector4f(skyColor, this.alpha));
         if (sunriseOrSunsetColor.w() > 0F) {
@@ -48,8 +42,7 @@ public class LegacyOverworldSkybox extends LegacyAbstractSkybox {
 
         this.renderDecorations(context, modelViewMatrix);
 
-        double eyeHeight = camera.entity().getEyePosition(tickDelta).y - level.getLevelData().getHorizonHeight(level);
-        if (eyeHeight < 0.0D) {
+        if (context.belowHorizon()) {
             context.renderDarkDisc();
         }
     }
