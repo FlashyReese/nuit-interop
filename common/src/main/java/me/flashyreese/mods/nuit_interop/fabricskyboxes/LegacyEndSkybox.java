@@ -9,8 +9,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import me.flashyreese.mods.nuit.api.skyboxes.SkyboxRenderContext;
 import me.flashyreese.mods.nuit.render.NuitRenderBackend;
 import me.flashyreese.mods.nuit.util.Utils;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.EndFlashState;
 import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix4f;
 
@@ -51,18 +49,9 @@ public class LegacyEndSkybox extends LegacyAbstractSkybox {
     }
 
     private void renderEndFlash(SkyboxRenderContext context) {
-        if (!(context.camera().entity().level() instanceof ClientLevel level)) {
-            return;
-        }
-
-        EndFlashState endFlashState = level.endFlashState();
-        if (endFlashState == null) {
-            return;
-        }
-
-        float intensity = endFlashState.getIntensity(context.tickDelta()) * this.alpha;
+        float intensity = context.endFlashIntensity() * this.alpha;
         if (intensity > MIN_END_FLASH_INTENSITY) {
-            context.renderEndFlash(intensity, endFlashState.getXAngle(), endFlashState.getYAngle());
+            context.renderEndFlash(intensity, context.endFlashXAngle(), context.endFlashYAngle());
         }
     }
 }
