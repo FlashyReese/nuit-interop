@@ -42,8 +42,6 @@ public class LegacyOverworldSkybox extends LegacyAbstractSkybox {
         }
 
         this.renderDecorations(context, modelViewMatrix);
-
-        context.renderSkyOccluder();
     }
 
     private void renderSunriseAndSunset(Matrix4f modelViewMatrix, float sunAngle, Vector4fc sunriseOrSunsetColor) {
