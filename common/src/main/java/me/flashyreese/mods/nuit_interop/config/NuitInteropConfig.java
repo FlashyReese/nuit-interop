@@ -14,6 +14,10 @@ import java.io.IOException;
 import java.lang.reflect.Modifier;
 
 public class NuitInteropConfig {
+    public enum SkyOccluderMode {
+        AUTO, ON, OFF
+    }
+
     private static final Logger logger = LoggerFactory.getLogger("Nuit-Interop Config");
     private static final Gson GSON = new GsonBuilder()
             .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
@@ -28,6 +32,7 @@ public class NuitInteropConfig {
     public boolean processFabricSkyBoxes = true;
     public boolean processOptiFine = true;
     public boolean processMCPatcher = false;
+    public SkyOccluderMode skyOccluder = SkyOccluderMode.AUTO;
     private File file;
 
     public static NuitInteropConfig load(File file) {
@@ -44,6 +49,11 @@ public class NuitInteropConfig {
             config = new NuitInteropConfig();
         }
 
+        if (config == null) {
+            config = new NuitInteropConfig();
+        } else if (config.skyOccluder == null) {
+            config.skyOccluder = SkyOccluderMode.AUTO;
+        }
         config.file = file;
         config.writeChanges();
         return config;

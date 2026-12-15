@@ -1,8 +1,10 @@
 package me.flashyreese.mods.nuit_interop.config;
 
+import me.flashyreese.mods.nuit_interop.config.NuitInteropConfig.SkyOccluderMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -38,6 +40,21 @@ public class NuitInteropConfigScreen extends Screen {
         addRenderableWidget(createBooleanOptionButton(this.width / 2 - 100 - 110, this.height / 2 - 10 + 12, 200, 20, "process_fabricskyboxes", value -> config.processFabricSkyBoxes = value, () -> config.processFabricSkyBoxes, this::reloadResourcesIfInterop));
         addRenderableWidget(createBooleanOptionButton(this.width / 2 - 100 + 110, this.height / 2 - 10 + 12, 200, 20, "process_optifine", value -> config.processOptiFine = value, () -> config.processOptiFine, this::reloadResourcesIfInterop));
         addRenderableWidget(createBooleanOptionButton(this.width / 2 - 100 - 110, this.height / 2 - 10 + 36, 200, 20, "process_mcpatcher", value -> config.processMCPatcher = value, () -> config.processMCPatcher, this::reloadResourcesIfInterop));
+        String occluderKey = getTranslationKey("sky_occluder");
+        addRenderableWidget(CycleButton.builder(mode -> switch (mode) {
+            case AUTO -> Component.translatable(occluderKey + ".auto");
+            case ON -> CommonComponents.OPTION_ON;
+            case OFF -> CommonComponents.OPTION_OFF;
+        }, config.skyOccluder)
+                .withValues(SkyOccluderMode.values())
+                .withTooltip(_ -> Tooltip.create(Component.translatable(getTooltipKey(occluderKey))))
+                .create(this.width / 2 + 10, this.height / 2 + 26, 200, 20,
+                        Component.translatable(occluderKey), (button, mode) -> {
+                            config.skyOccluder = mode;
+                            if (config.processFabricSkyBoxes) {
+                                reloadResourcesIfInterop();
+                            }
+                        }));
 
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).bounds(this.width / 2 - 100, this.height - 40, 200, 20).build());
     }

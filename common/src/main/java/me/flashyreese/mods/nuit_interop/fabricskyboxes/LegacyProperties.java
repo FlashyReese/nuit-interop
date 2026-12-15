@@ -6,8 +6,11 @@ import it.unimi.dsi.fastutil.longs.Long2FloatOpenHashMap;
 import me.flashyreese.mods.nuit.components.Blend;
 import me.flashyreese.mods.nuit.components.Fade;
 import me.flashyreese.mods.nuit.components.Fog;
+import me.flashyreese.mods.nuit.components.Occluder;
 import me.flashyreese.mods.nuit.components.RGBA;
 import me.flashyreese.mods.nuit.components.Rotation;
+import me.flashyreese.mods.nuit.components.clock.ClockSource;
+import me.flashyreese.mods.nuit_interop.config.NuitInteropConfig;
 
 import java.util.Map;
 
@@ -52,6 +55,9 @@ public record LegacyProperties(int priority, LegacyFade fade, float minAlpha, fl
         }
 
         Fog fog = new Fog(this.fogColors.getRed(), this.fogColors.getGreen(), this.fogColors.getBlue(), this.changeFog, this.renderInThickFog);
-        return new me.flashyreese.mods.nuit.components.Properties(this.priority, new Fade(duration, keyFrames), this.transitionInDuration, this.transitionOutDuration, fog, this.renderSunSkyTint, true, Rotation.of(), Blend.normal());
+        Occluder occluder = NuitInteropConfig.INSTANCE.skyOccluder == NuitInteropConfig.SkyOccluderMode.OFF
+                ? Occluder.disabled() : Occluder.of();
+        return new me.flashyreese.mods.nuit.components.Properties(this.priority, ClockSource.defaultClock(), new Fade(duration, keyFrames),
+                this.transitionInDuration, this.transitionOutDuration, fog, this.renderSunSkyTint, true, Rotation.of(), Blend.normal(), occluder);
     }
 }

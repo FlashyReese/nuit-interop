@@ -106,6 +106,9 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
         matrix4fStack.popMatrix();
 
         this.renderSunMoon(matrix4fStack, sunAngle, moonAngle, moonPhase, rainLevel);
+        if (NuitInteropConfig.INSTANCE.skyOccluder == NuitInteropConfig.SkyOccluderMode.ON) {
+            context.renderSkyOccluder();
+        }
     }
 
     private void renderSunriseAndSunset(Matrix4f modelViewMatrix, float sunAngle, Vector4fc sunriseOrSunsetColor) {
