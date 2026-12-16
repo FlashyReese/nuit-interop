@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvider {
+    private static final float MIN_END_FLASH_INTENSITY = 0.00001F;
     private static final Identifier DEFAULT_SUN = Identifier.withDefaultNamespace("textures/environment/celestial/sun.png");
     private static final Identifier[] DEFAULT_MOON_PHASES = new Identifier[]{
             Identifier.withDefaultNamespace("textures/environment/celestial/moon/full_moon.png"),
@@ -68,6 +69,11 @@ public class OptiFineCustomSky implements RenderableSkybox, SkyboxTextureProvide
     private void renderEndSky(SkyboxRenderContext context, Matrix4fStack matrix4fStack, ClientLevel level, float tickDelta, float celestialAngle) {
         this.renderEndSkyTexture(context);
         this.renderLayers(matrix4fStack, level, tickDelta, celestialAngle);
+
+        float intensity = context.endFlashIntensity();
+        if (intensity > MIN_END_FLASH_INTENSITY) {
+            context.renderEndFlash(intensity, context.endFlashXAngle(), context.endFlashYAngle());
+        }
     }
 
     public void renderSky(SkyboxRenderContext context) {
